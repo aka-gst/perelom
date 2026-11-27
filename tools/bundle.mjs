@@ -107,7 +107,14 @@ const code = MODULES.map((name) => {
  * Соседняя сессия поймала это, готовя выкладку. Одна строка, и файл
  * перестаёт зависеть от того, как его отдают.
  */
+/*
+ * Viewport — тот же случай, что с кодировкой и счётчиком: тег стоял в шапке
+ * `index.html`, сборка шапку не берёт. На телефоне 390 точек браузер без него
+ * рисовал страницу в 980-пиксельном окне (замер на живом: innerHeight 2121)
+ * и уменьшал её — игра листалась и была мелкой. Свод п.7ф.
+ */
 process.stdout.write(`<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ПЕРЕЛОМ</title>
 <!-- data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"; analytics is disabled offline. -->
 <style>
