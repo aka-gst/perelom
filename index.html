@@ -21,6 +21,19 @@
          снаружи до выкладки доезжал один стиль без самой кнопки. -->
     <a class="site-home" href="/">НА ГЛАВНУЮ</a>
 
+    <!-- Портрет телефона: игра рассчитана на альбом. Экран закрывает всё, пока
+         не повернули; «играть всё равно» запоминается. В альбоме его нет. -->
+    <div class="rotate" id="rotate" role="dialog" aria-label="Поверни телефон">
+        <svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="20" y="6" width="24" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M10 44 A22 22 0 0 0 46 56" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M47 47 L47 57 L37 57" fill="none" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        <p class="rotate-title">ПОВЕРНИ ТЕЛЕФОН</p>
+        <p class="rotate-text">Бой идёт на широком экране: поле крупнее, кнопки под большими пальцами.</p>
+        <button class="mbtn" id="rotate-go">ИГРАТЬ ВСЁ РАВНО</button>
+    </div>
+
     <!-- ─────────────── МЕНЮ ─────────────── -->
     <section class="screen screen--menu" id="screen-menu">
         <h1 class="title">ПЕРЕЛОМ</h1>
@@ -39,32 +52,46 @@
 
     <!-- ─────────────── ОБУЧЕНИЕ ─────────────── -->
     <section class="screen screen--menu" id="screen-learn" hidden>
-        <h2 class="title title--sm">УПРАВЛЕНИЕ</h2>
-        <ul class="rules">
-            <li><b>← →</b> ходить. <b>Шаг назад — это блок</b>, отдельной кнопки нет: за защиту всегда платишь позицией.</li>
-            <li><b>↑</b> прыжок, <b>двойное нажатие</b> в сторону — рывок.</li>
-            <li><b>J</b> рука, <b>K</b> нога, <b>L</b> бросок. С зажатым <b>Shift</b> — перехват руки и перехват ноги.</li>
-            <li>С зажатым <b>↓</b> — <b>апперкот</b> (J) и <b>подсечка</b> (K). Три кнопки, три жеста: новых клавиш нет намеренно.</li>
-        </ul>
-        <h2 class="title title--sm">ТРЕУГОЛЬНИК</h2>
-        <ul class="rules">
-            <li><b>Удар</b> опережает <b>бросок</b>: бросок долго разгоняется, его прерывают.</li>
-            <li><b>Бросок</b> берёт и <b>блок</b>, и <b>перехват</b> — но только вплотную.</li>
-            <li><b>Перехват</b> ловит <b>удар</b>, если успел и угадал тип. Угадал — противник в воздухе. Не угадал — встречный ×1.6.</li>
-            <li>Замах светится цветом своего удара. Не увидел цвет — перехватывать нечем.</li>
-        </ul>
-        <h2 class="title title--sm">ДЖАГЛ</h2>
-        <ul class="rules">
-            <li>Пока тело в воздухе, оно не блокирует и не перехватывает. Рука держит его в воздухе, нога выбивает и добивает.</li>
-            <li>Каждый следующий удар в комбо слабее. Бесконечных нет.</li>
-            <li><b>Край арены калечит:</b> впечатать в скалу — сломать ту кость, которая коснулась.</li>
-        </ul>
-        <h2 class="title title--sm">ПЕРЕЛОМЫ</h2>
-        <ul class="rules">
-            <li>Сломанная <b>рука</b> — нет удара рукой и перехвата руки. Сломанная <b>нога</b> — то же самое.</li>
-            <li><b>Рёбра</b> и <b>позвоночник</b> не отнимают действие, но весь урон растёт.</li>
-            <li>Ломать вторую по счёту — вдвое легче. Руку и ногу можно <b>оторвать</b>.</li>
-        </ul>
+        <div class="learn-grid">
+            <div class="learn-sec">
+                <h2 class="title title--sm">УПРАВЛЕНИЕ</h2>
+                <ul class="rules kb">
+                    <li><b>← →</b> ходить. <b>Шаг назад — это блок</b>, отдельной кнопки нет: за защиту всегда платишь позицией.</li>
+                    <li><b>↑</b> прыжок, <b>двойное нажатие</b> в сторону — рывок.</li>
+                    <li><b>J</b> рука, <b>K</b> нога, <b>L</b> бросок. С зажатым <b>Shift</b> — перехват руки и перехват ноги.</li>
+                    <li>С зажатым <b>↓</b> — <b>апперкот</b> (J) и <b>подсечка</b> (K). Три кнопки, три жеста: новых клавиш нет намеренно.</li>
+                </ul>
+                <ul class="rules tc">
+                    <li><b>◀ ▶</b> ходить, двойное касание — рывок. <b>БЛОК</b> — защита: за неё платишь позицией.</li>
+                    <li>Касание поля — <b>прыжок</b>. <b>РУКА</b>, <b>НОГА</b>, <b>БРОСОК</b> — касание; потяни кнопку вниз — <b>перехват</b>.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ТРЕУГОЛЬНИК</h2>
+                <ul class="rules">
+                    <li><b>Удар</b> опережает <b>бросок</b>: бросок долго разгоняется, его прерывают.</li>
+                    <li><b>Бросок</b> берёт и <b>блок</b>, и <b>перехват</b> — но только вплотную.</li>
+                    <li><b>Перехват</b> ловит <b>удар</b>, если успел и угадал тип. Угадал — противник в воздухе. Не угадал — встречный ×1.6.</li>
+                    <li>Замах светится цветом своего удара. Не увидел цвет — перехватывать нечем.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ДЖАГЛ</h2>
+                <ul class="rules">
+                    <li>Пока тело в воздухе, оно не блокирует и не перехватывает. Рука держит его в воздухе, нога выбивает и добивает.</li>
+                    <li>Каждый следующий удар в комбо слабее. Бесконечных нет.</li>
+                    <li><b>Край арены калечит:</b> впечатать в скалу — сломать ту кость, которая коснулась.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ПЕРЕЛОМЫ</h2>
+                <ul class="rules">
+                    <li>Сломанная <b>рука</b> — нет удара рукой и перехвата руки. Сломанная <b>нога</b> — то же самое.</li>
+                    <li><b>Рёбра</b> и <b>позвоночник</b> не отнимают действие, но весь урон растёт.</li>
+                    <li>Ломать вторую по счёту — вдвое легче. Руку и ногу можно <b>оторвать</b>.</li>
+                </ul>
+            </div>
+        </div>
         <button class="mbtn mbtn--primary" id="learn-back">НАЗАД</button>
     </section>
 
@@ -100,17 +127,21 @@
         <p class="log" id="log">Выбирай вслепую. Он выбирает одновременно.</p>
 
         <div class="pad" id="pad">
+            <!-- Ходьба и блок — только на сенсорном экране (html.touch). -->
+            <button class="key key--move" data-move="left" aria-label="Влево"><span class="key-name">◀</span></button>
+            <button class="key key--move" data-move="right" aria-label="Вправо"><span class="key-name">▶</span></button>
+            <button class="key key--move" data-move="block"><span class="key-name">БЛОК</span></button>
             <button class="key" data-button="hand">
                 <span class="key-name">РУКА</span>
-                <span class="key-hint"><i>J</i><i>↓J — апперкот</i></span>
+                <span class="key-hint"><i class="kb">J</i><i class="kb">↓J — апперкот</i><i class="tc">вниз — перехват</i></span>
             </button>
             <button class="key" data-button="foot">
                 <span class="key-name">НОГА</span>
-                <span class="key-hint"><i>K</i><i>↓K — подсечка</i></span>
+                <span class="key-hint"><i class="kb">K</i><i class="kb">↓K — подсечка</i><i class="tc">вниз — перехват</i></span>
             </button>
             <button class="key" data-button="grab">
                 <span class="key-name">БРОСОК</span>
-                <span class="key-hint"><i>L</i><i>вплотную, бьёт блок</i></span>
+                <span class="key-hint"><i class="kb">L</i><i class="kb">вплотную, бьёт блок</i><i class="tc">вплотную</i></span>
             </button>
         </div>
 

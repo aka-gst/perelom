@@ -251,32 +251,48 @@ body { display: flex; }
 
 /* ─────────────── всё в экран (свод п.7ф) ─────────────── */
 
-/* Обучение: текст ужимается по высоте окна, а не листается. В альбомной
-   ориентации и на широком окне — две колонки. */
-#screen-learn {
-    gap: 4px;
-    padding: 44px 4px 4px;
-    justify-content: space-evenly;
-}
-#screen-learn .title--sm { margin-top: 0; font-size: clamp(11px, 2.2vh, 18px); }
-#screen-learn .rules { gap: 3px; font-size: clamp(9px, 1.75vh, 13.5px); line-height: 1.3; }
-#screen-learn .mbtn { padding: 0 18px; min-height: 44px; }
+/* Обучение: текст ужимается по высоте окна, а не листается. В альбоме —
+   три колонки блоков, шрифт не мельче 12 точек. */
+#screen-learn { gap: 6px; padding: 4px 4px 8px; justify-content: center; }
+#screen-learn .learn-sec { margin-bottom: 6px; }
+#screen-learn .title--sm { margin: 0 0 3px; font-size: clamp(12px, 2.2vh, 18px); }
+#screen-learn .rules { gap: 3px; font-size: clamp(12px, 1.75vh, 13.5px); line-height: 1.3; }
+#screen-learn .mbtn { padding: 0 24px; min-height: 44px; }
+#screen-learn .learn-grid { max-width: 100%; }
 @media (min-aspect-ratio: 1/1) {
-    #screen-learn:not([hidden]) {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-auto-rows: min-content;
-        align-content: center;
-        justify-items: stretch;
-        column-gap: 24px;
-        text-align: left;
-        padding-top: 4px;
-    }
-    /* Первый заголовок стоит под кнопкой «на главную», а не за ней. */
-    #screen-learn .title--sm { align-self: start; }
-    #screen-learn .title--sm:first-of-type { margin-top: 52px; }
-    #screen-learn .mbtn { grid-column: 1 / -1; justify-self: center; }
+    /* Верхняя полоса под кнопки: «на главную» слева, «назад» справа. */
+    #screen-learn { padding-top: 60px; }
+    #screen-learn .mbtn { position: fixed; top: 8px; right: max(8px, env(safe-area-inset-right)); }
+    #screen-learn .learn-grid { columns: 3; column-gap: 20px; text-align: left; width: 100%; }
+    #screen-learn .learn-sec { break-inside: avoid; }
 }
+
+/* Ходьба и блок — только на сенсорном экране. */
+.key--move { display: none; }
+.touch .key--move { display: grid; min-width: 44px; min-height: 44px; border-color: #3a3236; align-content: center; }
+.touch .key-hint .kb, .touch .kb { display: none; }
+.key-hint .tc, .tc { display: none; }
+.touch .key-hint .tc { display: block; }
+.touch .rules.tc { display: grid; }
+.touch .keys { display: none; }
+@media (min-aspect-ratio: 1/1) { .touch .pad { grid-template-columns: repeat(6, 1fr); } }
+
+/* Кнопка выхода: палец попадает с первого раза. */
+.quit { min-width: 44px; min-height: 44px; }
+
+/* Портрет телефона: игра для альбома, экран просит повернуть. */
+.rotate { display: none; }
+@media (orientation: portrait) and (pointer: coarse) {
+    html:not(.rotate-ok) .rotate {
+        position: fixed; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; padding: 24px; text-align: center; background: #05060a;
+    }
+}
+.rotate-icon { width: 84px; height: 84px; color: var(--you); animation: turn 2.4s ease-in-out infinite; }
+@keyframes turn { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(-90deg); } }
+.rotate-title { font-size: 20px; letter-spacing: 0.2em; color: var(--paper); }
+.rotate-text { max-width: 30ch; font-size: 13px; line-height: 1.6; color: #cbbdbf; }
 
 /* Низкий экран (телефон на боку): бой ужимается, поле остаётся главным. */
 @media (max-height: 520px) {
@@ -304,6 +320,19 @@ body { display: flex; }
          снаружи до выкладки доезжал один стиль без самой кнопки. -->
     <a class="site-home" href="https://aka-gst.ru/">НА ГЛАВНУЮ</a>
 
+    <!-- Портрет телефона: игра рассчитана на альбом. Экран закрывает всё, пока
+         не повернули; «играть всё равно» запоминается. В альбоме его нет. -->
+    <div class="rotate" id="rotate" role="dialog" aria-label="Поверни телефон">
+        <svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="20" y="6" width="24" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M10 44 A22 22 0 0 0 46 56" fill="none" stroke="currentColor" stroke-width="3"/>
+            <path d="M47 47 L47 57 L37 57" fill="none" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        <p class="rotate-title">ПОВЕРНИ ТЕЛЕФОН</p>
+        <p class="rotate-text">Бой идёт на широком экране: поле крупнее, кнопки под большими пальцами.</p>
+        <button class="mbtn" id="rotate-go">ИГРАТЬ ВСЁ РАВНО</button>
+    </div>
+
     <!-- ─────────────── МЕНЮ ─────────────── -->
     <section class="screen screen--menu" id="screen-menu">
         <h1 class="title">ПЕРЕЛОМ</h1>
@@ -322,32 +351,46 @@ body { display: flex; }
 
     <!-- ─────────────── ОБУЧЕНИЕ ─────────────── -->
     <section class="screen screen--menu" id="screen-learn" hidden>
-        <h2 class="title title--sm">УПРАВЛЕНИЕ</h2>
-        <ul class="rules">
-            <li><b>← →</b> ходить. <b>Шаг назад — это блок</b>, отдельной кнопки нет: за защиту всегда платишь позицией.</li>
-            <li><b>↑</b> прыжок, <b>двойное нажатие</b> в сторону — рывок.</li>
-            <li><b>J</b> рука, <b>K</b> нога, <b>L</b> бросок. С зажатым <b>Shift</b> — перехват руки и перехват ноги.</li>
-            <li>С зажатым <b>↓</b> — <b>апперкот</b> (J) и <b>подсечка</b> (K). Три кнопки, три жеста: новых клавиш нет намеренно.</li>
-        </ul>
-        <h2 class="title title--sm">ТРЕУГОЛЬНИК</h2>
-        <ul class="rules">
-            <li><b>Удар</b> опережает <b>бросок</b>: бросок долго разгоняется, его прерывают.</li>
-            <li><b>Бросок</b> берёт и <b>блок</b>, и <b>перехват</b> — но только вплотную.</li>
-            <li><b>Перехват</b> ловит <b>удар</b>, если успел и угадал тип. Угадал — противник в воздухе. Не угадал — встречный ×1.6.</li>
-            <li>Замах светится цветом своего удара. Не увидел цвет — перехватывать нечем.</li>
-        </ul>
-        <h2 class="title title--sm">ДЖАГЛ</h2>
-        <ul class="rules">
-            <li>Пока тело в воздухе, оно не блокирует и не перехватывает. Рука держит его в воздухе, нога выбивает и добивает.</li>
-            <li>Каждый следующий удар в комбо слабее. Бесконечных нет.</li>
-            <li><b>Край арены калечит:</b> впечатать в скалу — сломать ту кость, которая коснулась.</li>
-        </ul>
-        <h2 class="title title--sm">ПЕРЕЛОМЫ</h2>
-        <ul class="rules">
-            <li>Сломанная <b>рука</b> — нет удара рукой и перехвата руки. Сломанная <b>нога</b> — то же самое.</li>
-            <li><b>Рёбра</b> и <b>позвоночник</b> не отнимают действие, но весь урон растёт.</li>
-            <li>Ломать вторую по счёту — вдвое легче. Руку и ногу можно <b>оторвать</b>.</li>
-        </ul>
+        <div class="learn-grid">
+            <div class="learn-sec">
+                <h2 class="title title--sm">УПРАВЛЕНИЕ</h2>
+                <ul class="rules kb">
+                    <li><b>← →</b> ходить. <b>Шаг назад — это блок</b>, отдельной кнопки нет: за защиту всегда платишь позицией.</li>
+                    <li><b>↑</b> прыжок, <b>двойное нажатие</b> в сторону — рывок.</li>
+                    <li><b>J</b> рука, <b>K</b> нога, <b>L</b> бросок. С зажатым <b>Shift</b> — перехват руки и перехват ноги.</li>
+                    <li>С зажатым <b>↓</b> — <b>апперкот</b> (J) и <b>подсечка</b> (K). Три кнопки, три жеста: новых клавиш нет намеренно.</li>
+                </ul>
+                <ul class="rules tc">
+                    <li><b>◀ ▶</b> ходить, двойное касание — рывок. <b>БЛОК</b> — защита: за неё платишь позицией.</li>
+                    <li>Касание поля — <b>прыжок</b>. <b>РУКА</b>, <b>НОГА</b>, <b>БРОСОК</b> — касание; потяни кнопку вниз — <b>перехват</b>.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ТРЕУГОЛЬНИК</h2>
+                <ul class="rules">
+                    <li><b>Удар</b> опережает <b>бросок</b>: бросок долго разгоняется, его прерывают.</li>
+                    <li><b>Бросок</b> берёт и <b>блок</b>, и <b>перехват</b> — но только вплотную.</li>
+                    <li><b>Перехват</b> ловит <b>удар</b>, если успел и угадал тип. Угадал — противник в воздухе. Не угадал — встречный ×1.6.</li>
+                    <li>Замах светится цветом своего удара. Не увидел цвет — перехватывать нечем.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ДЖАГЛ</h2>
+                <ul class="rules">
+                    <li>Пока тело в воздухе, оно не блокирует и не перехватывает. Рука держит его в воздухе, нога выбивает и добивает.</li>
+                    <li>Каждый следующий удар в комбо слабее. Бесконечных нет.</li>
+                    <li><b>Край арены калечит:</b> впечатать в скалу — сломать ту кость, которая коснулась.</li>
+                </ul>
+            </div>
+            <div class="learn-sec">
+                <h2 class="title title--sm">ПЕРЕЛОМЫ</h2>
+                <ul class="rules">
+                    <li>Сломанная <b>рука</b> — нет удара рукой и перехвата руки. Сломанная <b>нога</b> — то же самое.</li>
+                    <li><b>Рёбра</b> и <b>позвоночник</b> не отнимают действие, но весь урон растёт.</li>
+                    <li>Ломать вторую по счёту — вдвое легче. Руку и ногу можно <b>оторвать</b>.</li>
+                </ul>
+            </div>
+        </div>
         <button class="mbtn mbtn--primary" id="learn-back">НАЗАД</button>
     </section>
 
@@ -383,17 +426,21 @@ body { display: flex; }
         <p class="log" id="log">Выбирай вслепую. Он выбирает одновременно.</p>
 
         <div class="pad" id="pad">
+            <!-- Ходьба и блок — только на сенсорном экране (html.touch). -->
+            <button class="key key--move" data-move="left" aria-label="Влево"><span class="key-name">◀</span></button>
+            <button class="key key--move" data-move="right" aria-label="Вправо"><span class="key-name">▶</span></button>
+            <button class="key key--move" data-move="block"><span class="key-name">БЛОК</span></button>
             <button class="key" data-button="hand">
                 <span class="key-name">РУКА</span>
-                <span class="key-hint"><i>J</i><i>↓J — апперкот</i></span>
+                <span class="key-hint"><i class="kb">J</i><i class="kb">↓J — апперкот</i><i class="tc">вниз — перехват</i></span>
             </button>
             <button class="key" data-button="foot">
                 <span class="key-name">НОГА</span>
-                <span class="key-hint"><i>K</i><i>↓K — подсечка</i></span>
+                <span class="key-hint"><i class="kb">K</i><i class="kb">↓K — подсечка</i><i class="tc">вниз — перехват</i></span>
             </button>
             <button class="key" data-button="grab">
                 <span class="key-name">БРОСОК</span>
-                <span class="key-hint"><i>L</i><i>вплотную, бьёт блок</i></span>
+                <span class="key-hint"><i class="kb">L</i><i class="kb">вплотную, бьёт блок</i><i class="tc">вплотную</i></span>
             </button>
         </div>
 
@@ -3521,11 +3568,8 @@ const KEYS = {
     l: 'grab', д: 'grab', 3: 'grab',
 };
 
-window.addEventListener('keydown', (event) => {
-    const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
-    if (!name) return;
-    event.preventDefault();
-    if (event.repeat) return;
+/** Нажатие одним путём для клавиатуры и экранных кнопок. */
+function inputDown(name) {
     held.add(name);
     audio.wake?.(); // контекст рождается на первом жесте, раньше браузер не даст
     if (name === 'hand' || name === 'foot' || name === 'grab' || name === 'up') pressed[name] = true;
@@ -3534,6 +3578,14 @@ window.addEventListener('keydown', (event) => {
         if (now - lastTap[name] < DOUBLE_TAP) pressed[name === 'left' ? 'dashLeft' : 'dashRight'] = true;
         lastTap[name] = now;
     }
+}
+
+window.addEventListener('keydown', (event) => {
+    const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
+    if (!name) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    inputDown(name);
 });
 window.addEventListener('keyup', (event) => {
     const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
@@ -3543,9 +3595,11 @@ window.addEventListener('blur', () => held.clear());
 
 /** Ввод игрока на один кадр игры. Нажатия тратятся, удержания остаются. */
 function playerInput() {
+    // «Блок» с экрана — шаг назад, то есть от соперника, в какую бы сторону он ни стоял.
+    const guard = held.has('block') ? (fight?.fighters[0].facing === 1 ? 'left' : 'right') : null;
     const input = {
-        left: held.has('left'),
-        right: held.has('right'),
+        left: held.has('left') || guard === 'left',
+        right: held.has('right') || guard === 'right',
         up: pressed.up,
         down: held.has('down'),
         pull: keyboardPull(),
@@ -3578,11 +3632,10 @@ window.addEventListener('keyup', (e) => { if (e.key === 'Shift') shiftHeld = fal
  */
 const keyboardPull = () => shiftHeld || padPull || held.has('pull');
 
-// Кнопки на экране: тап — удар, потянул вниз — перехват. Ходьбы на них
-// пока нет: телефон делаем после того, как игра станет интересной.
+// Кнопки на экране: тап — удар, потянул вниз — перехват.
 let padPull = false;
 const PULL_DISTANCE = 18;
-for (const node of document.querySelectorAll('.key')) {
+for (const node of document.querySelectorAll('.key[data-button]')) {
     let startY = null;
     node.addEventListener('pointerdown', (event) => {
         audio.wake?.();
@@ -3599,6 +3652,40 @@ for (const node of document.querySelectorAll('.key')) {
     node.addEventListener('pointercancel', () => { startY = null; });
     node.addEventListener('contextmenu', (event) => event.preventDefault());
 }
+
+// Ходьба и блок: пока палец на кнопке — направление зажато. Каждая кнопка
+// держит свой палец (pointer capture), поэтому идти и бить можно вместе.
+for (const node of document.querySelectorAll('.key[data-move]')) {
+    const name = node.dataset.move;
+    const release = () => { held.delete(name); node.classList.remove('push'); };
+    node.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        node.setPointerCapture?.(event.pointerId);
+        node.classList.add('push');
+        inputDown(name);
+    });
+    node.addEventListener('pointerup', release);
+    node.addEventListener('pointercancel', release);
+    node.addEventListener('lostpointercapture', release);
+    node.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+// Прыжок с экрана — касание поля: клавиши ↑ на телефоне нет.
+canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || !running) return;
+    inputDown('up');
+    held.delete('up'); // прыжок — одно нажатие, не удержание
+});
+
+/* ─────────────────────── телефон: вид и поворот ─────────────────────── */
+
+const root = document.documentElement;
+if (matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search)) root.classList.add('touch');
+const ROTATE_KEY = 'perelom.rotate-ok';
+try { if (localStorage.getItem(ROTATE_KEY) === '1') root.classList.add('rotate-ok'); } catch { /* без памяти — спросим снова */ }
+$('rotate-go').addEventListener('click', () => {
+    root.classList.add('rotate-ok');
+    try { localStorage.setItem(ROTATE_KEY, '1'); } catch { /* не записалось — не страшно */ }
+});
 
 /* ─────────────────────────── экраны ─────────────────────────── */
 
@@ -3634,7 +3721,7 @@ function askQuit() {
     const h = document.createElement('h3');
     h.textContent = 'ВЫЙТИ?';
     const p = document.createElement('p');
-    p.textContent = 'Бой не доигран — он не сохраняется, и вернуться в него будет нельзя.';
+    p.textContent = 'Прогресс боя потеряется: он не сохраняется, и вернуться в него будет нельзя.';
     const stay = document.createElement('button');
     stay.className = 'mbtn mbtn--primary';
     stay.textContent = 'ОСТАТЬСЯ';
@@ -3766,7 +3853,7 @@ function hud() {
     $('log').textContent = fight.log[fight.log.length - 1] ?? '';
 
     const options = optionsFor(fight.fighters[0]);
-    for (const node of document.querySelectorAll('.key')) {
+    for (const node of document.querySelectorAll('.key[data-button]')) {
         node.disabled = !options.includes(node.dataset.button);
     }
 }
@@ -3865,6 +3952,7 @@ globalThis.PERELOM = {
             hp: Math.round(f.body.hp),
             x: Math.round(f.x),
             guard: f.body.guard,
+            blocking: f.blocking,
             broken: BONE_IDS.filter((id) => f.body.bones[id].state !== INTACT),
         });
         return {

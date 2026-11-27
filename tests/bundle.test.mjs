@@ -111,3 +111,15 @@ test('сборка держит ширину телефона: viewport объя
     // Без тега телефон рисует страницу в 980 точках и уменьшает её (свод п.7ф).
     assert.match(bundle, /<meta name="viewport" content="width=device-width, initial-scale=1/);
 });
+
+test('в сборке есть экран поворота, кнопки ходьбы и блока для телефона', () => {
+    assert.match(bundle, /id="rotate-go"/);
+    assert.match(bundle, /data-move="left"/);
+    assert.match(bundle, /data-move="right"/);
+    assert.match(bundle, /data-move="block"/);
+    assert.match(bundle, /Прогресс боя потеряется/);
+});
+
+test('выбор «играть всё равно» пишется в localStorage под try/catch', () => {
+    assert.match(bundle, /try \{ localStorage\.setItem\(ROTATE_KEY/);
+});

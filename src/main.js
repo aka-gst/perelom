@@ -64,11 +64,8 @@ const KEYS = {
     l: 'grab', д: 'grab', 3: 'grab',
 };
 
-window.addEventListener('keydown', (event) => {
-    const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
-    if (!name) return;
-    event.preventDefault();
-    if (event.repeat) return;
+/** Нажатие одним путём для клавиатуры и экранных кнопок. */
+function inputDown(name) {
     held.add(name);
     audio.wake?.(); // контекст рождается на первом жесте, раньше браузер не даст
     if (name === 'hand' || name === 'foot' || name === 'grab' || name === 'up') pressed[name] = true;
@@ -77,6 +74,14 @@ window.addEventListener('keydown', (event) => {
         if (now - lastTap[name] < DOUBLE_TAP) pressed[name === 'left' ? 'dashLeft' : 'dashRight'] = true;
         lastTap[name] = now;
     }
+}
+
+window.addEventListener('keydown', (event) => {
+    const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
+    if (!name) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    inputDown(name);
 });
 window.addEventListener('keyup', (event) => {
     const name = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
@@ -86,9 +91,11 @@ window.addEventListener('blur', () => held.clear());
 
 /** Ввод игрока на один кадр игры. Нажатия тратятся, удержания остаются. */
 function playerInput() {
+    // «Блок» с экрана — шаг назад, то есть от соперника, в какую бы сторону он ни стоял.
+    const guard = held.has('block') ? (fight?.fighters[0].facing === 1 ? 'left' : 'right') : null;
     const input = {
-        left: held.has('left'),
-        right: held.has('right'),
+        left: held.has('left') || guard === 'left',
+        right: held.has('right') || guard === 'right',
         up: pressed.up,
         down: held.has('down'),
         pull: keyboardPull(),
@@ -121,11 +128,10 @@ window.addEventListener('keyup', (e) => { if (e.key === 'Shift') shiftHeld = fal
  */
 const keyboardPull = () => shiftHeld || padPull || held.has('pull');
 
-// Кнопки на экране: тап — удар, потянул вниз — перехват. Ходьбы на них
-// пока нет: телефон делаем после того, как игра станет интересной.
+// Кнопки на экране: тап — удар, потянул вниз — перехват.
 let padPull = false;
 const PULL_DISTANCE = 18;
-for (const node of document.querySelectorAll('.key')) {
+for (const node of document.querySelectorAll('.key[data-button]')) {
     let startY = null;
     node.addEventListener('pointerdown', (event) => {
         audio.wake?.();
@@ -142,6 +148,40 @@ for (const node of document.querySelectorAll('.key')) {
     node.addEventListener('pointercancel', () => { startY = null; });
     node.addEventListener('contextmenu', (event) => event.preventDefault());
 }
+
+// Ходьба и блок: пока палец на кнопке — направление зажато. Каждая кнопка
+// держит свой палец (pointer capture), поэтому идти и бить можно вместе.
+for (const node of document.querySelectorAll('.key[data-move]')) {
+    const name = node.dataset.move;
+    const release = () => { held.delete(name); node.classList.remove('push'); };
+    node.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        node.setPointerCapture?.(event.pointerId);
+        node.classList.add('push');
+        inputDown(name);
+    });
+    node.addEventListener('pointerup', release);
+    node.addEventListener('pointercancel', release);
+    node.addEventListener('lostpointercapture', release);
+    node.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+// Прыжок с экрана — касание поля: клавиши ↑ на телефоне нет.
+canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || !running) return;
+    inputDown('up');
+    held.delete('up'); // прыжок — одно нажатие, не удержание
+});
+
+/* ─────────────────────── телефон: вид и поворот ─────────────────────── */
+
+const root = document.documentElement;
+if (matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search)) root.classList.add('touch');
+const ROTATE_KEY = 'perelom.rotate-ok';
+try { if (localStorage.getItem(ROTATE_KEY) === '1') root.classList.add('rotate-ok'); } catch { /* без памяти — спросим снова */ }
+$('rotate-go').addEventListener('click', () => {
+    root.classList.add('rotate-ok');
+    try { localStorage.setItem(ROTATE_KEY, '1'); } catch { /* не записалось — не страшно */ }
+});
 
 /* ─────────────────────────── экраны ─────────────────────────── */
 
@@ -177,7 +217,7 @@ export function askQuit() {
     const h = document.createElement('h3');
     h.textContent = 'ВЫЙТИ?';
     const p = document.createElement('p');
-    p.textContent = 'Бой не доигран — он не сохраняется, и вернуться в него будет нельзя.';
+    p.textContent = 'Прогресс боя потеряется: он не сохраняется, и вернуться в него будет нельзя.';
     const stay = document.createElement('button');
     stay.className = 'mbtn mbtn--primary';
     stay.textContent = 'ОСТАТЬСЯ';
@@ -309,7 +349,7 @@ function hud() {
     $('log').textContent = fight.log[fight.log.length - 1] ?? '';
 
     const options = optionsFor(fight.fighters[0]);
-    for (const node of document.querySelectorAll('.key')) {
+    for (const node of document.querySelectorAll('.key[data-button]')) {
         node.disabled = !options.includes(node.dataset.button);
     }
 }
@@ -408,6 +448,7 @@ globalThis.PERELOM = {
             hp: Math.round(f.body.hp),
             x: Math.round(f.x),
             guard: f.body.guard,
+            blocking: f.blocking,
             broken: BONE_IDS.filter((id) => f.body.bones[id].state !== INTACT),
         });
         return {
