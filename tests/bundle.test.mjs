@@ -123,3 +123,7 @@ test('в сборке есть экран поворота, кнопки ход�
 test('выбор «играть всё равно» пишется в localStorage под try/catch', () => {
     assert.match(bundle, /try \{ localStorage\.setItem\(ROTATE_KEY/);
 });
+
+test('сборка начинается с doctype: стандартный режим, а не совместимости', () => {
+    assert.match(bundle, /^<!doctype html>/i);
+});

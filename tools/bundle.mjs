@@ -113,7 +113,15 @@ const code = MODULES.map((name) => {
  * рисовал страницу в 980-пиксельном окне (замер на живом: innerHeight 2121)
  * и уменьшал её — игра листалась и была мелкой. Свод п.7ф.
  */
-process.stdout.write(`<meta charset="utf-8">
+/*
+ * Doctype — первой строкой. Без него браузер включает режим совместимости
+ * (document.compatMode === 'BackCompat'): высоты, проценты и flex считаются
+ * по-старому, и вёрстка, проверенная на стандартном режиме, едет. Тот же
+ * случай, что с viewport и кодировкой: источник (`index.html`) его имел,
+ * сборка вырезает только `<main>`.
+ */
+process.stdout.write(`<!doctype html>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ПЕРЕЛОМ</title>
 <!-- data-website-id="de024048-c4c3-4639-bbdf-808c558f6d71"; analytics is disabled offline. -->
